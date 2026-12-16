@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { paidClients, organicClients, googleClients } from '@/lib/clients'
+import { paidClients, organicClients, googleClients, linkedinClients, tiktokClients } from '@/lib/clients'
 import { useState } from 'react'
 
 export function Sidebar() {
@@ -101,6 +101,28 @@ export function Sidebar() {
               {googleClients.map((c) => (
                 <NavItem key={`google-${c.id}`} client={c} />
               ))}
+            </div>
+          </div>
+        )}
+
+        {linkedinClients.length > 0 && (
+          <div>
+            <p className="text-[9px] uppercase tracking-[0.18em] px-3 mb-2 font-semibold" style={{ fontFamily: 'Montserrat, sans-serif', color: '#0A66C2' }}>
+              LinkedIn
+            </p>
+            <div className="space-y-0.5">
+              {linkedinClients.map((c) => <NavItem key={c.id} client={c} />)}
+            </div>
+          </div>
+        )}
+
+        {tiktokClients.length > 0 && (
+          <div>
+            <p className="text-[9px] uppercase tracking-[0.18em] px-3 mb-2 font-semibold" style={{ fontFamily: 'Montserrat, sans-serif', color: '#888888' }}>
+              TikTok
+            </p>
+            <div className="space-y-0.5">
+              {tiktokClients.map((c) => <NavItem key={c.id} client={c} />)}
             </div>
           </div>
         )}
