@@ -192,6 +192,7 @@ export const CLIENTS: Client[] = [
     name: 'Clutha NZ',
     accountId: '',
     windsorPageId: '813191282045949',
+    igUserId: '17841401234689753',
     type: 'organic',
     status: 'active',
     currency: 'NZD',
