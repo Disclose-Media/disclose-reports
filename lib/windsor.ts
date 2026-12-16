@@ -330,7 +330,7 @@ async function windsorLifetimeFetch(connector: string, fields: string, accountId
   url.searchParams.set('fields', fields)
   url.searchParams.set('_account_id', accountId)
   try {
-    const res = await fetch(url.toString(), { next: { revalidate: 3600 } })
+    const res = await fetch(url.toString(), { cache: 'no-store' })
     if (!res.ok) return []
     const json = await res.json()
     return (json.data ?? json.result ?? (Array.isArray(json) ? json : [])) as Record<string, unknown>[]
@@ -352,9 +352,9 @@ export async function getWindsorIgAudience(igAccountId: string): Promise<Windsor
       windsorLifetimeFetch('instagram', 'account_id,audience_country_name,audience_country_size', igAccountId),
     ])
 
-    const myGa = gaRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
-    const myCity = cityRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
-    const myCountry = countryRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
+    const myGa = gaRows.filter(r => String(r.account_id) === igAccountId)
+    const myCity = cityRows.filter(r => String(r.account_id) === igAccountId)
+    const myCountry = countryRows.filter(r => String(r.account_id) === igAccountId)
 
     let totalFollowers = 0
     const gaMap = new Map<string, { women: number; men: number }>()
