@@ -347,15 +347,19 @@ export async function getWindsorIgAudience(igAccountId: string): Promise<Windsor
   const empty: WindsorIgAudienceData = { totalFollowers: 0, womenPct: 0, menPct: 0, genderAge: [], topCities: [], topCountries: [] }
   try {
     const [gaRows, cityRows, countryRows] = await Promise.all([
-      windsorLifetimeFetch('instagram', 'followers_count,audience_gender_age_name,audience_gender_age_size', igAccountId),
-      windsorLifetimeFetch('instagram', 'city,audience_city_size', igAccountId),
-      windsorLifetimeFetch('instagram', 'audience_country_name,audience_country_size', igAccountId),
+      windsorLifetimeFetch('instagram', 'account_id,followers_count,audience_gender_age_name,audience_gender_age_size', igAccountId),
+      windsorLifetimeFetch('instagram', 'account_id,city,audience_city_size', igAccountId),
+      windsorLifetimeFetch('instagram', 'account_id,audience_country_name,audience_country_size', igAccountId),
     ])
+
+    const myGa = gaRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
+    const myCity = cityRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
+    const myCountry = countryRows.filter(r => !r.account_id || String(r.account_id) === igAccountId)
 
     let totalFollowers = 0
     const gaMap = new Map<string, { women: number; men: number }>()
 
-    for (const row of gaRows) {
+    for (const row of myGa) {
       if (row.followers_count != null) totalFollowers = Number(row.followers_count) || 0
       if (row.audience_gender_age_name != null) {
         const [gender, age] = String(row.audience_gender_age_name).split('.')
@@ -377,8 +381,8 @@ export async function getWindsorIgAudience(igAccountId: string): Promise<Windsor
     const womenPct = gTotal > 0 ? Math.round((totalWomen / gTotal) * 1000) / 10 : 0
     const menPct = gTotal > 0 ? Math.round((totalMen / gTotal) * 1000) / 10 : 0
 
-    const topCities = toLocations(cityRows.map(r => ({ name: String(r.city ?? ''), value: Number(r.audience_city_size) || 0 })))
-    const topCountries = toLocations(countryRows.map(r => ({ name: COUNTRY_NAMES[String(r.audience_country_name ?? '')] ?? String(r.audience_country_name ?? ''), value: Number(r.audience_country_size) || 0 })))
+    const topCities = toLocations(myCity.map(r => ({ name: String(r.city ?? ''), value: Number(r.audience_city_size) || 0 })))
+    const topCountries = toLocations(myCountry.map(r => ({ name: COUNTRY_NAMES[String(r.audience_country_name ?? '')] ?? String(r.audience_country_name ?? ''), value: Number(r.audience_country_size) || 0 })))
 
     return { totalFollowers, womenPct, menPct, genderAge, topCities, topCountries }
   } catch { return empty }
