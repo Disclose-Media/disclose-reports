@@ -117,6 +117,16 @@ export const CLIENTS: Client[] = [
     hasLeadGen: false,
     shareToken: 'dm-p6x3n8wk2q',
   },
+  {
+    id: 'clutha-dev',
+    name: 'Clutha Development',
+    accountId: '589591419740693',
+    type: 'paid',
+    status: 'active',
+    currency: 'NZD',
+    hasLeadGen: false,
+    shareToken: 'cd-p7x3n9wm5k',
+  },
   // ── Google Ads-only clients ───────────────────────────────────────────────
   {
     id: 'co-kids-google',
@@ -164,6 +174,28 @@ export const CLIENTS: Client[] = [
   },
 
   // ── Organic-only clients (Windsor facebook_organic) ───────────────────────
+  {
+    id: 'clutha-dev-organic',
+    name: 'Clutha Development',
+    accountId: '',
+    windsorPageId: '136218623253590',
+    type: 'organic',
+    status: 'active',
+    currency: 'NZD',
+    hasLeadGen: false,
+    shareToken: 'cd-org-m5x8p2wn4k',
+  },
+  {
+    id: 'clutha-nz-organic',
+    name: 'Clutha NZ',
+    accountId: '',
+    windsorPageId: '813191282045949',
+    type: 'organic',
+    status: 'active',
+    currency: 'NZD',
+    hasLeadGen: false,
+    shareToken: 'cn-org-p7x3k9wm2q',
+  },
   {
     id: 'cascade-organic',
     name: 'Cascade Creek Retreat',
