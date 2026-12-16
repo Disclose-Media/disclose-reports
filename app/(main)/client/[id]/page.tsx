@@ -11,6 +11,8 @@ import {
 import { getWindsorOrganicData, getWindsorInstagramData, getWindsorFacebookPosts, getWindsorInstagramPosts, getWindsorIgAudience, getWindsorFbAudience, type WindsorInstagramResult, type WindsorPost, type WindsorIgAudienceData, type WindsorFbAudienceData, type CustomRange } from '@/lib/windsor'
 import { getGoogleAdsData, type GoogleAdsResult } from '@/lib/google-ads'
 import { getGoogleAdsNativeData, isGoogleAdsNativeConfigured, type GoogleAdsNativeResult } from '@/lib/google-ads-native'
+import { getLinkedInData, type LinkedInResult } from '@/lib/linkedin'
+import { getTikTokData, type TikTokResult } from '@/lib/tiktok'
 import { DashboardClient } from './DashboardClient'
 import { ExportButton } from '@/components/ExportButton'
 import { ShareButton } from '@/components/ShareButton'
@@ -72,15 +74,19 @@ export default async function ClientPage({
   let fbAudience: WindsorFbAudienceData | null = null
   let posts: WindsorPost[] = []
   let googleAdsData: GoogleAdsResult | null = null
+  let linkedInData: LinkedInResult | null = null
+  let tikTokData: TikTokResult | null = null
   let error = null
 
   try {
     const hasPaid = client.type === 'paid' && !!client.accountId
     const hasWindsor = !!client.windsorPageId
     const isOrganic = client.type === 'organic'
+    const isLinkedIn = client.type === 'linkedin' && !!client.linkedinOrgId
+    const isTikTok = client.type === 'tiktok' && !!client.tiktokAccountId
     const hasGoogleAds = !!client.googleAdsId
 
-    const [paidIgUserIdRes, summaryRes, campaignsRes, adsRes, thumbnailsRes, windsorRes, igRes, windsorIgRes, fbPostsRes, igPostsRes, igAudienceRes, fbAudienceRes, googleAdsRes] = await Promise.all([
+    const [paidIgUserIdRes, summaryRes, campaignsRes, adsRes, thumbnailsRes, windsorRes, igRes, windsorIgRes, fbPostsRes, igPostsRes, igAudienceRes, fbAudienceRes, googleAdsRes, linkedInRes, tikTokRes] = await Promise.all([
       client.type === 'paid' && hasWindsor ? getLinkedIgAccount(client.windsorPageId!).catch(() => null) : Promise.resolve(null),
       hasPaid ? getAccountSummary(client.accountId, period) : Promise.resolve(null),
       hasPaid ? getCampaigns(client.accountId, period) : Promise.resolve([]),
@@ -100,6 +106,8 @@ export default async function ClientPage({
                 .catch(() => getGoogleAdsData(client.googleAdsId!, period).catch(() => null))
             : getGoogleAdsData(client.googleAdsId!, period).catch(() => null))
         : Promise.resolve(null),
+      isLinkedIn ? getLinkedInData(client.linkedinOrgId!, period).catch(() => null) : Promise.resolve(null),
+      isTikTok ? getTikTokData(client.tiktokAccountId!, period).catch(() => null) : Promise.resolve(null),
     ])
     const paidIgUserId = paidIgUserIdRes as string | null
 
@@ -135,6 +143,8 @@ export default async function ClientPage({
     igAudience = igAudienceRes as WindsorIgAudienceData | null
     fbAudience = fbAudienceRes as WindsorFbAudienceData | null
     googleAdsData = client.type === 'google' ? (googleAdsRes as GoogleAdsResult | null) : null
+    linkedInData = linkedInRes as LinkedInResult | null
+    tikTokData = tikTokRes as TikTokResult | null
     posts = [...(fbPostsRes as WindsorPost[]), ...(igPostsRes as WindsorPost[])].sort(
       (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     )
@@ -184,6 +194,10 @@ export default async function ClientPage({
             ? 'Organic · Facebook & Instagram'
             : client.type === 'google'
             ? 'Google Ads'
+            : client.type === 'linkedin'
+            ? 'LinkedIn'
+            : client.type === 'tiktok'
+            ? 'TikTok'
             : 'Meta Ads'}
           {client.windsorPageId && client.type === 'paid' && ' · Organic'}
           {client.hasLeadGen && ' · Lead Generation'}
@@ -246,6 +260,8 @@ export default async function ClientPage({
             fbAudience={fbAudience}
             posts={posts}
             googleAdsData={googleAdsData}
+            linkedInData={linkedInData}
+            tikTokData={tikTokData}
             initialTab={searchParams.tab}
           />
         )}

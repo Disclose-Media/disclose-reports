@@ -6,9 +6,13 @@ import type { CampaignInsight, AdInsight, IgInsightsSummary } from '@/lib/meta'
 import type { WindsorOrganicResult, WindsorInstagramResult, WindsorPost, WindsorIgAudienceData, WindsorFbAudienceData } from '@/lib/windsor'
 import type { GoogleAdsResult } from '@/lib/google-ads'
 import type { GoogleAdsNativeResult } from '@/lib/google-ads-native'
+import type { LinkedInResult } from '@/lib/linkedin'
+import type { TikTokResult } from '@/lib/tiktok'
 import { OrganicSection } from '@/components/OrganicSection'
 import { ContentTable } from '@/components/ContentTable'
 import { GoogleAdsSection } from '@/components/GoogleAdsSection'
+import { LinkedInSection } from '@/components/LinkedInSection'
+import { TikTokSection } from '@/components/TikTokSection'
 
 type Props = {
   client: Client
@@ -24,6 +28,8 @@ type Props = {
   fbAudience?: WindsorFbAudienceData | null
   posts?: WindsorPost[]
   googleAdsData?: GoogleAdsResult | GoogleAdsNativeResult | null
+  linkedInData?: LinkedInResult | null
+  tikTokData?: TikTokResult | null
   initialTab?: string
 }
 
@@ -712,7 +718,7 @@ function NarrativeSection({ title, icon, color, text }: { title: string; icon: s
   )
 }
 
-export function DashboardClient({ client, summary, campaigns, ads, thumbnails, period, windsorOrganic = null, igInsights = null, windsorInstagram = null, igAudience = null, fbAudience = null, posts = [] as WindsorPost[], googleAdsData = null, initialTab }: Props) {
+export function DashboardClient({ client, summary, campaigns, ads, thumbnails, period, windsorOrganic = null, igInsights = null, windsorInstagram = null, igAudience = null, fbAudience = null, posts = [] as WindsorPost[], googleAdsData = null, linkedInData = null, tikTokData = null, initialTab }: Props) {
   const totalSpend = parseFloat(summary?.amount_spent || '0')
   const totalLeads = campaigns.reduce((s, c) => s + (parseInt(c.lead || '0') || 0), 0)
   const totalLpv = campaigns.reduce((s, c) => {
@@ -816,6 +822,16 @@ export function DashboardClient({ client, summary, campaigns, ads, thumbnails, p
       )}
       {posts.length > 0 && (
         <ContentTable posts={posts} clientName={client.name} period={period} />
+      )}
+
+      {/* LinkedIn */}
+      {linkedInData && client.linkedinOrgId && (
+        <LinkedInSection data={linkedInData} period={period} orgId={client.linkedinOrgId} />
+      )}
+
+      {/* TikTok */}
+      {tikTokData && client.tiktokAccountId && (
+        <TikTokSection data={tikTokData} period={period} accountId={client.tiktokAccountId} />
       )}
     </>
   )

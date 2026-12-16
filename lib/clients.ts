@@ -6,7 +6,9 @@ export type Client = {
   windsorPageId?: string  // Windsor facebook_organic account ID
   igUserId?: string
   googleAdsId?: string   // Windsor google_ads account ID
-  type: 'paid' | 'organic' | 'google'
+  linkedinOrgId?: string   // Windsor linkedin_organic account ID
+  tiktokAccountId?: string // Windsor tiktok_organic account ID
+  type: 'paid' | 'organic' | 'google' | 'linkedin' | 'tiktok'
   status: 'active' | 'closed'
   currency: string
   hasLeadGen: boolean
@@ -340,6 +342,32 @@ export const CLIENTS: Client[] = [
     hasLeadGen: false,
     shareToken: 'ms-org-h7c2w9kp4n',
   },
+
+  // ── LinkedIn clients ──────────────────────────────────────────────────────
+  {
+    id: 'clutha-nz-linkedin',
+    name: 'Clutha NZ',
+    accountId: '',
+    linkedinOrgId: '99445852',
+    type: 'linkedin',
+    status: 'active',
+    currency: 'NZD',
+    hasLeadGen: false,
+    shareToken: 'cn-li-k4x9p2wm7q',
+  },
+
+  // ── TikTok clients ────────────────────────────────────────────────────────
+  {
+    id: 'yasawa-tiktok',
+    name: 'Yasawa Adventures Fiji',
+    accountId: '',
+    tiktokAccountId: '_000B6KfKA0AX9xDC8OioKTgUbRDq4_IIscp',
+    type: 'tiktok',
+    status: 'active',
+    currency: 'FJD',
+    hasLeadGen: false,
+    shareToken: 'ya-tt-n8x2k5wm3p',
+  },
 ]
 
 export function getClient(id: string): Client | undefined {
@@ -353,3 +381,5 @@ export function getClientByToken(token: string): Client | undefined {
 export const paidClients = CLIENTS.filter((c) => c.type === 'paid' && c.status === 'active')
 export const organicClients = CLIENTS.filter((c) => c.type === 'organic' && c.status === 'active')
 export const googleClients = CLIENTS.filter((c) => c.status === 'active' && c.type === 'google')
+export const linkedinClients = CLIENTS.filter((c) => c.status === 'active' && c.type === 'linkedin')
+export const tiktokClients = CLIENTS.filter((c) => c.status === 'active' && c.type === 'tiktok')

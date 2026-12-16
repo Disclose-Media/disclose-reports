@@ -162,7 +162,7 @@ export type WindsorOrganicResult = {
   daily: WindsorDailyPoint[]
 }
 
-function periodToDates(period: Period): { dateFrom: string; dateTo: string } {
+export function periodToDates(period: Period): { dateFrom: string; dateTo: string } {
   if (typeof period === 'object') return { dateFrom: period.from, dateTo: period.to }
   const now = new Date()
   const fmt = (d: Date) => d.toISOString().split('T')[0]
